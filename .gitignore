@@ -51,3 +51,13 @@ silicon-progress*.json
 silicon-learning*.md
 *.sqlite*
 *.db
+
+# Local Silicon Lab profiles and user exports
+*.silicon
+*.vcd
+*.fst
+*.rpt
+timing-*.csv
+case-*.csv
+acc8-report*.md
+lab-*.md

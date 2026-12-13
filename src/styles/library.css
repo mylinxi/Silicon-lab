@@ -1,0 +1,196 @@
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(302px, 32%);
+  align-items: start;
+  gap: 18px;
+}
+.map-info {
+  position: sticky;
+  top: calc(var(--bar) + 18px);
+  grid-area: 1/2;
+  max-height: calc(100dvh - var(--bar) - 40px);
+  overflow: auto;
+}
+.map-info .lab-pill:hover {
+  background: var(--tint);
+}
+.map-tree {
+  grid-area: 1/1;
+}
+.map-legend {
+  padding-bottom: 18px;
+}
+.map-unit {
+  padding: 18px 0;
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+.map-unit:last-child {
+  padding-bottom: 5px;
+}
+.map-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 13px;
+}
+.map-title .mono {
+  font-size: 0.83rem;
+  color: var(--accent);
+}
+.node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.node.before {
+  background: var(--bluebg);
+  color: var(--blue);
+}
+.node.after {
+  background: var(--sand);
+  color: var(--rust);
+}
+.node.read {
+  background: var(--tint);
+  color: var(--accent);
+}
+.node:hover,
+.node.selected,
+.file-flow button:hover,
+.file-flow .selected {
+  border-color: var(--accent);
+}
+.node.selected {
+  background: var(--primary);
+  color: white;
+}
+.file-layout {
+  display: grid;
+  grid-template-columns: 315px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.file-flow {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 6px;
+}
+.file-flow button {
+  padding: 14px;
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  grid-template-columns: 26px 82px 1fr;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+}
+.file-flow button.selected {
+  background: var(--tint);
+  color: var(--accent2);
+  border-color: transparent;
+}
+.review-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.review-card b {
+  font-size: 1.6rem;
+}
+.review-card:hover,
+.review-card.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--tone);
+}
+.review-item {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.review-item summary {
+  font-size: 1rem;
+  color: var(--ink);
+}
+.review-item summary small {
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.excerpt {
+  max-height: 215px;
+  overflow: auto;
+}
+@media (max-width: 1120px) {
+  .map-info {
+    position: static;
+    max-height: none;
+  }
+  .file-flow button {
+    padding: 13px 8px;
+  }
+  .file-layout {
+    grid-template-columns: 257px minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .map-layout,
+  .file-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-info,
+  .map-tree {
+    grid-area: auto;
+  }
+  .file-flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .file-flow button {
+    display: flex;
+    justify-content: center;
+    padding: 9px;
+  }
+  .file-flow button span {
+    display: none;
+  }
+  .map-info .stack-tight {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .map-info .stack-tight h3 {
+    width: 100%;
+  }
+  .map-info .lab-pill {
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 600px) {
+  .review-card {
+    padding: 12px 18px;
+  }
+  .map-tree .node {
+    font-size: 0.875rem;
+  }
+  .file-flow button {
+    font-size: 0.86rem;
+  }
+  .map-info {
+    gap: 9px;
+  }
+  .map-info .stack-tight {
+    gap: 6px;
+  }
+}
