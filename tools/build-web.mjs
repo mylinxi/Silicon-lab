@@ -1,5 +1,6 @@
 // Build the standalone file first. For distribution the same content is also split into cacheable assets.
 import './build.mjs';
+import { labelUtf8Names } from './zip-names.mjs';
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir, readdir, unlink, copyFile } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -98,6 +99,7 @@ execFileSync(
   ],
   { env: { ...process.env, COPYFILE_DISABLE: '1' } },
 );
+await labelUtf8Names(archive);
 console.log(
   'Web release',
   meta.version,
