@@ -17,6 +17,7 @@ import { rtlTasks } from '../data/rtl.mjs';
 import { chapters } from '../data/course.mjs';
 import { Editor, Output, useSimulation } from '../components/Editor.jsx';
 import { Wave } from '../components/Wave.jsx';
+import { counterexample } from '../models/tutor.mjs';
 import { makeBench } from '../models/hdl.mjs';
 import { count } from '../models/progress.mjs';
 
@@ -146,6 +147,12 @@ export function RTLProblem({ id }) {
       const prev = state.drafts[id],
         t = Date.now();
       const d = { ...prev, source, last: r.ok ? r.passed : 0, total: (prev?.total || 0) + 1, at: t };
+      const failure = counterexample(q, r);
+      if (r.pass) delete d.recheck;
+      else
+        d.recheck = failure
+          ? { index: failure.index, inputs: failure.inputs }
+          : { stage: r.stage || '采样' };
       const passed = { ...state.passed };
       if (r.pass)
         passed[id] = { at: t, independent: !!(passed[id]?.independent || !d.assisted), best: source };
@@ -298,7 +305,20 @@ export function RTLProblem({ id }) {
               )}
             </div>
           </div>
-          {!sim.result && !sim.busy && (
+          {!sim.result && !sim.busy && draft.recheck && (
+            <Notice kind="hint">
+              {draft.recheck.index
+                ? '上次运行在第 ' +
+                  draft.recheck.index +
+                  (q.clock ? ' 拍' : ' 组') +
+                  ' 发现差异。输入 ' +
+                  draft.recheck.inputs +
+                  '。'
+                : '上次运行停在' + draft.recheck.stage + '阶段。'}
+              重新运行以核对当前代码。
+            </Notice>
+          )}
+          {!sim.result && !sim.busy && !draft.recheck && (
             <Notice>
               {source === q.starter
                 ? '初始代码故意保留了一处逻辑错误。先运行一次找反例，再修改并复测。'

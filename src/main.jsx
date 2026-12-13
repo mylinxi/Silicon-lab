@@ -27,6 +27,11 @@ import {
   HardDriveDownload,
   Check,
 } from 'lucide-react';
+import { ReturnToCode } from './components/Diagnosis.jsx';
+import { retryQueue } from './models/tutor.mjs';
+import { initialState } from './models/vault.mjs';
+import { Welcome, CopyLink } from './pages/FirstLab.jsx';
+import { intros, canLink } from './models/introductions.mjs';
 import { Auth } from './pages/Auth.jsx';
 import { Home, CourseList, Lesson, Chapter } from './pages/Study.jsx';
 import { Practice } from './components/Quiz.jsx';
@@ -88,7 +93,7 @@ const navigate = () => {
     location.hash
       .slice(1)
       .split('?')[0]
-      .replace(/^\/+|\/+$/g, '') || 'home';
+      .replace(/^\/+|\/+$/g, '') || 'try/xor';
   return Object.hasOwn(aliases, hash) ? aliases[hash] : hash.replace(/^learn\/(\d+)-test$/, 'exam/$1');
 };
 const list = [
@@ -254,6 +259,7 @@ function Workspace({ session, onExit, onEnter }) {
   const { guest } = session;
   const [profile, replace] = useState(session.profile),
     [route, routeTo] = useState(navigate),
+    [backLink, bridge] = useState(null),
     [mobile, menu] = useState(false),
     [mini, compact] = useState(false),
     [modal, show] = useState(''),
@@ -267,6 +273,7 @@ function Workspace({ session, onExit, onEnter }) {
     dirty = useRef(false);
   const [key, arg] = route.split('/'),
     active = parents[key] || key;
+  const trial = intros.find((i) => route === 'try/' + i.id);
   const dark = profile.theme === 'dark';
   const toast = useCallback((s) => {
     message(s);
@@ -338,14 +345,15 @@ function Workspace({ session, onExit, onEnter }) {
     onExit();
   }
   useEffect(() => {
-    document.documentElement.dataset.theme = profile.theme;
+    document.documentElement.dataset.theme = trial ? 'light' : profile.theme;
     return () => {
       document.documentElement.dataset.theme = 'light';
     };
-  }, [profile.theme]);
+  }, [profile.theme, trial]);
   useEffect(() => {
-    document.title = findTitle(route) + ' · 硅阶实验室';
+    document.title = (trial ? trial.topic : findTitle(route)) + ' · 硅阶实验室';
     menu(false);
+    if (backLink && backLink.to !== route) bridge(null);
     show('');
     window.scrollTo(0, 0);
     if (
@@ -355,7 +363,10 @@ function Workspace({ session, onExit, onEnter }) {
       update((p) => recordVisit(p, route, today()));
   }, [route]);
   useEffect(() => {
-    const nav = () => routeTo(navigate()),
+    const nav = () => {
+        const next = navigate();
+        routeTo(next);
+      },
       keys = (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();
@@ -427,8 +438,64 @@ function Workspace({ session, onExit, onEnter }) {
       document.removeEventListener('visibilitychange', checkVisibility);
     };
   }, [guest, profile.flags?.autoLock]);
-  const due = reviewList(profile).length + examDue(profile).length;
-  const context = { profile, update, put, set, toast, backup, guest, show, session, lock, saveStatus };
+  if (trial) {
+    const hasWork =
+      !guest ||
+      profile.last ||
+      Object.keys(profile.answers).length ||
+      Object.keys(profile.notes).length ||
+      Object.keys(profile.read).length ||
+      Object.keys(profile.stars).length ||
+      Object.keys(profile.drafts).length;
+    const enterAccount = () => {
+      if (hasWork) {
+        if (guest) show('create');
+        else go('records');
+        return;
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      onExit(false, true);
+    };
+    return (
+      <Boundary>
+        <Welcome
+          id={trial.id}
+          account={enterAccount}
+          accountLabel={hasWork ? (guest ? '保存进度' : '我的学习') : '登录 / 注册'}
+          onPractice={(item) => {
+            if (item.id === 'xor') put('drafts', 1, (d) => ({ ...d, assisted: true }));
+            go(item.practice);
+          }}
+        />
+        {modal === 'create' && guest && (
+          <Auth
+            seed={profile}
+            close={() => show('')}
+            onEnter={(session) => {
+              onEnter(session);
+              go('home');
+            }}
+          />
+        )}
+      </Boundary>
+    );
+  }
+  const due = reviewList(profile).length + examDue(profile).length + retryQueue(profile).length;
+  const context = {
+    route,
+    bridge,
+    profile,
+    update,
+    put,
+    set,
+    toast,
+    backup,
+    guest,
+    show,
+    session,
+    lock,
+    saveStatus,
+  };
   return (
     <LabContext.Provider value={context}>
       <div className={'shell ' + (mobile ? 'opened ' : '') + (mini ? 'mini' : '')}>
@@ -506,6 +573,7 @@ function Workspace({ session, onExit, onEnter }) {
               </div>
             </div>
             <div className="row nowrap actions">
+              <CopyLink route={route} key={route} short />
               <button className="quick-search" onClick={() => show('search')} aria-label="搜索">
                 <Search size={17} />
                 <span>搜索课程与实验</span>
@@ -550,6 +618,7 @@ function Workspace({ session, onExit, onEnter }) {
             className={'main ' + (['rtl', 'simulate', 'builder'].includes(key) ? 'workbench' : '')}
             key={route}
           >
+            {backLink?.to === route && <ReturnToCode route={backLink.route} onClick={() => bridge(null)} />}
             <Boundary>{content(key, arg)}</Boundary>
           </main>
         </div>
@@ -566,12 +635,30 @@ function Workspace({ session, onExit, onEnter }) {
             <Button icon={guest ? LockKeyhole : HardDriveDownload} onClick={backup}>
               {guest ? '注册并保存进度' : '导出加密备份'}
             </Button>
+            {guest && (
+              <Button variant="outline" onClick={() => show('switch')}>
+                登录已有本机账号
+              </Button>
+            )}
             <Button variant="outline" to="records" onClick={() => show('')}>
               学习记录与笔记
             </Button>
             <Button variant="ghost" icon={LogOut} onClick={() => show('exit')}>
               退出
             </Button>
+          </Modal>
+        )}
+        {modal === 'switch' && guest && (
+          <Modal title="切换到已有账号？" onClose={() => show('')}>
+            <p className="sub">
+              登录后将打开该账号的记录。本页访客进度无法自动合并到已有账号。要保留这次练习，可先注册新账号。
+            </p>
+            <div className="row">
+              <Button onClick={backup}>保存访客进度</Button>
+              <Button variant="outline" onClick={() => onExit(false, true)}>
+                清除访客进度并登录
+              </Button>
+            </div>
           </Modal>
         )}
         {modal === 'exit' && (
@@ -602,7 +689,15 @@ function Workspace({ session, onExit, onEnter }) {
   );
 }
 function App() {
-  const [session, setSession] = useState(null),
+  const [session, setSession] = useState(() => {
+      const direct = !!location.hash && canLink(navigate());
+      if (!direct) {
+        try {
+          if (localStorage.getItem('silicon-last-mode') === 'login') return null;
+        } catch {}
+      }
+      return { guest: true, profile: initialState() };
+    }),
     [initial, init] = useState(() => {
       try {
         return localStorage.getItem('silicon-last-mode') === 'login' ? 'login' : 'register';
@@ -612,6 +707,7 @@ function App() {
     }),
     [idle, markIdle] = useState(false);
   const open = (next) => {
+    if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#home');
     if (!next.guest) {
       try {
         localStorage.setItem('silicon-last-mode', 'login');
@@ -622,18 +718,31 @@ function App() {
   };
   return session ? (
     <Workspace
-      key={session.guest ? 'guest' : 'user'}
+      key={(session.guest ? 'guest' : 'user') + session.profile.created}
       session={session}
       onEnter={open}
-      onExit={(expired) => {
+      onExit={(expired, loginRequested = false) => {
         markIdle(!!expired);
         setSession(null);
-        init(session.guest ? 'register' : 'login');
+        if (session.guest && !loginRequested) {
+          document.title = '硅阶实验室';
+          setSession({ guest: true, profile: initialState() });
+          return;
+        }
+        init('login');
         document.title = '登录 · 硅阶实验室';
       }}
     />
   ) : (
-    <Auth initial={initial} idle={idle} onEnter={open} />
+    <Auth
+      initial={initial}
+      idle={idle}
+      onEnter={open}
+      onTrial={() => {
+        history.replaceState(null, '', location.pathname + location.search + '#try/xor');
+        open({ guest: true, profile: initialState() });
+      }}
+    />
   );
 }
 createRoot(document.getElementById('root')).render(<App />);

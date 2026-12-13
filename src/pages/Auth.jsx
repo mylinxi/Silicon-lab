@@ -4,7 +4,7 @@ import { Brand, Chip } from '../components/Chip.jsx';
 import { Button, IB, FileButton, Notice, Field, Modal, Filter } from '../components/common.jsx';
 import { register, login, recover, initialState } from '../models/vault.mjs';
 
-export function Auth({ onEnter, seed, close, initial = 'register', idle = false }) {
+export function Auth({ onEnter, seed, close, initial = 'register', idle = false, onTrial }) {
   const [mode, setMode] = useState(initial),
     [name, setName] = useState(''),
     [pass, setPass] = useState(''),
@@ -48,7 +48,7 @@ export function Auth({ onEnter, seed, close, initial = 'register', idle = false 
       {!seed && (
         <div className="row auth-flag">
           <HardDrive size={16} />
-          本地离线版
+          {document.getElementById('engine') ? '单文件离线版' : '本机加密账号'}
         </div>
       )}
       {!seed && !restore && (
@@ -156,6 +156,11 @@ export function Auth({ onEnter, seed, close, initial = 'register', idle = false 
               >
                 临时体验
               </Button>
+              {onTrial && (
+                <button type="button" className="text-btn" onClick={onTrial}>
+                  试试三步小实验
+                </button>
+              )}
               <small>退出后不保留记录</small>
             </div>
           )}
@@ -205,7 +210,7 @@ export function Auth({ onEnter, seed, close, initial = 'register', idle = false 
           <div className="stack copy">
             <p>
               这是独立的本机账号，无需
-              ChatGPT、邮箱或手机。网站不连接远程服务器。临时体验只使用内存，关闭页面后内容会消失。
+              ChatGPT、邮箱或手机。在线版只加载静态资源。代码和账号留在当前浏览器，仿真在本机运行。临时体验只使用内存，刷新或关闭页面后内容会消失。
             </p>
             <p>
               注册后，密码在本机生成加密密钥。账号保存在当前浏览器的

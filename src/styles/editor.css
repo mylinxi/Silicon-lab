@@ -346,3 +346,66 @@ a.problem-row:hover {
     font-size: 0.915rem;
   }
 }
+
+.refocus {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 15px;
+  display: grid;
+  gap: 13px;
+}
+.refocus-values {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px 32px;
+  flex-wrap: wrap;
+}
+.refocus-values > div {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.refocus-values code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+.refocus p {
+  font-size: 0.94rem;
+}
+.refocus .btn {
+  white-space: normal;
+  text-align: left;
+}
+.back-to-rtl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.retry-rtl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--tone);
+}
+.retry-rtl div {
+  flex: 1;
+  min-width: min(210px, 100%);
+}
+.retry-rtl small {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.retry-rtl .btn {
+  margin-left: auto;
+}

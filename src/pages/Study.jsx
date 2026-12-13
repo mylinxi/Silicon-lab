@@ -1,3 +1,5 @@
+import { retryQueue } from '../models/tutor.mjs';
+import { RetryList } from '../components/Diagnosis.jsx';
 import { useState } from 'react';
 import {
   BookOpen,
@@ -148,10 +150,16 @@ export function Home() {
     <div className="home stack-lg">
       <div className="between home-head">
         <h1>学习工作台</h1>
-        <Button variant="outline" icon={SlidersHorizontal} onClick={() => show(true)}>
-          {track[1]}
-        </Button>
+        <div className="row">
+          <Button variant="ghost" to="try/xor" icon={Lightbulb}>
+            三步小实验
+          </Button>
+          <Button variant="outline" icon={SlidersHorizontal} onClick={() => show(true)}>
+            {track[1]}
+          </Button>
+        </div>
       </div>
+      <RetryList items={retryQueue(p)} brief />
       <section className="hero">
         <Chip small />
         <div className="hero-copy">

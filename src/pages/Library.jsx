@@ -1,3 +1,5 @@
+import { retryQueue } from '../models/tutor.mjs';
+import { RetryList } from '../components/Diagnosis.jsx';
 import { useState } from 'react';
 import {
   BookOpen,
@@ -338,13 +340,27 @@ export function Reference() {
             GPL-2.0-or-later。相应组件源码、补丁和构建说明随项目提供。
           </p>
           <div className="row">
-            <Button
-              variant="outline"
-              icon={Download}
-              onClick={() => download('THIRD-PARTY.txt', document.getElementById('licenses').textContent)}
-            >
-              第三方许可
-            </Button>
+            {document.getElementById('licenses') ? (
+              <Button
+                variant="outline"
+                icon={Download}
+                onClick={() => download('THIRD-PARTY.txt', document.getElementById('licenses').textContent)}
+              >
+                第三方许可
+              </Button>
+            ) : (
+              <>
+                <a className="link" href="./THIRD-PARTY.txt" download>
+                  第三方许可
+                </a>
+                <a className="link" href="./downloads/Silicon-Lab-source.zip" download>
+                  完整源码
+                </a>
+                <a className="link" href="./downloads/Silicon-Lab.html" download>
+                  单文件离线版
+                </a>
+              </>
+            )}
             <a
               className="link"
               href="https://github.com/senolgulgonul/verisim"
@@ -395,6 +411,7 @@ export function Review() {
           </button>
         ))}
       </div>
+      <RetryList items={retryQueue(p)} />
       {exams.length > 0 && (
         <div className="card stack-tight">
           <h3>到期章节验收</h3>

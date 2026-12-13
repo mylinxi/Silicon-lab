@@ -17,6 +17,7 @@ import { verilog } from '@codemirror/legacy-modes/mode/verilog';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { Play, RotateCcw, Maximize2, Minimize2, FileCode2, Download, Square, Activity } from 'lucide-react';
 import { IB, Button, Filter, Modal, Notice, download, useLab, FileButton } from './common.jsx';
+import { Diagnosis } from './Diagnosis.jsx';
 import { run } from '../models/run.js';
 import { judge } from '../models/hdl.mjs';
 import { VCD, Wave } from './Wave.jsx';
@@ -130,7 +131,9 @@ export function useSimulation() {
     setBusy(true);
     setResult(null);
     try {
-      const data = await run(source, bench, ac.signal);
+      const data = await run(source, bench, ac.signal, (phase) => {
+        if (active.current === ac) setBusy(phase);
+      });
       if (active.current !== ac) return;
       let r = q ? judge(q, data, rows) : data;
       setResult(r);
@@ -181,7 +184,7 @@ export function Output({ q, r, busy = false, onlyWave = false }) {
     return (
       <div className="card row">
         <span className="loading" />
-        本机编译与仿真中…
+        {busy === 'load' ? '正在加载本机仿真组件，首次约 2.6 MB…' : '本机编译与仿真中…'}
       </div>
     );
   if (!r) return null;
@@ -190,7 +193,7 @@ export function Output({ q, r, busy = false, onlyWave = false }) {
       <div ref={block} className="card stack-tight output">
         <Notice kind="error">
           <b>{r.stage}未完成。</b>
-          {debugHint(r.errors)}
+          {['预处理', '编译', '采样'].includes(r.stage) && debugHint(r.errors)}
         </Notice>
         <pre className="code logs">{r.errors || r.log}</pre>
       </div>
@@ -248,6 +251,7 @@ export function Output({ q, r, busy = false, onlyWave = false }) {
                   : '对照这一行的输入组合，再检查条件是否遗漏。'}
             </Notice>
           )}
+          {first && <Diagnosis q={q} r={r} />}
           {r.pass && <Notice kind="ok">给定测试集全部通过。{q.explain}</Notice>}
         </>
       ) : (
