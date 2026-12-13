@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   LockKeyhole,
   HardDriveDownload,
+  FilePenLine,
   BookOpen,
   RotateCcw,
   Terminal,
@@ -451,6 +452,8 @@ export function MiniLab({ id = 'xor', onPractice }) {
 
 export function Welcome({ id, account, accountLabel, onPractice }) {
   const web = !!document.querySelector('meta[name="silicon-engine"]');
+  const [materials, openMaterials] = useState(false);
+  useEffect(() => openMaterials(false), [id]);
   return (
     <main className="start-page">
       <header className="start-head">
@@ -534,7 +537,13 @@ export function Welcome({ id, account, accountLabel, onPractice }) {
       </section>
       <footer className="start-footer">
         <p>免注册体验 · 进度暂存在本页，注册后加密保存在当前浏览器。代码在本机运行。</p>
-        <div>
+        <div className="start-links">
+          {web && (
+            <button type="button" className="start-materials" onClick={() => openMaterials(true)}>
+              <FilePenLine size={15} />
+              课堂练习
+            </button>
+          )}
           {web && (
             <a href="./downloads/Silicon-Lab.html" download>
               <HardDriveDownload size={15} />
@@ -557,6 +566,45 @@ export function Welcome({ id, account, accountLabel, onPractice }) {
           </a>
         </div>
       </footer>
+      {web && materials && (
+        <Modal title="课堂练习 · 约 20 分钟" onClose={() => openMaterials(false)}>
+          <p className="sub">
+            先猜结果，再用网页验证。题目可以点击或扫码打开。练习单可在支持表单的 PDF
+            阅读器里填写，也能打印手写。
+          </p>
+          <div className="stack-tight">
+            <a
+              className="btn primary"
+              href="./downloads/Silicon-Lab-Worksheet.pdf"
+              download="硅阶实验室-学生练习单.pdf"
+            >
+              <FilePenLine size={17} />
+              下载学生练习单
+            </a>
+            <a
+              className="btn outline"
+              href="./downloads/Silicon-Lab-Answers.pdf"
+              download="硅阶实验室-参考答案与复测.pdf"
+            >
+              <BookOpen size={17} />
+              下载参考答案与复测
+            </a>
+          </div>
+          <div className="row">
+            {intros.map((item, i) => (
+              <a
+                className="link"
+                href={'#try/' + item.id}
+                key={item.id}
+                onClick={() => openMaterials(false)}
+              >
+                {'0' + (i + 1) + ' ' + item.name}
+              </a>
+            ))}
+          </div>
+          <small>建议用 5 分钟找输入反例、7 分钟观察毛刺、8 分钟平衡时序余量。</small>
+        </Modal>
+      )}
     </main>
   );
 }

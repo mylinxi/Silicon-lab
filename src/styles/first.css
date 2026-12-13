@@ -739,3 +739,31 @@
     font-size: 0.71rem;
   }
 }
+
+.start-footer .start-links {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.start-materials {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 0.81rem;
+  font-weight: 680;
+}
+.start-materials:hover {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .start-footer .start-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px 14px;
+  }
+  .start-links a,
+  .start-materials {
+    min-height: 36px;
+  }
+}

@@ -17,12 +17,15 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.zip': 'application/zip',
+  '.pdf': 'application/pdf',
 };
 const names = [
   'index.html',
   'THIRD-PARTY.txt',
   'downloads/Silicon-Lab.html',
   'downloads/Silicon-Lab-source.zip',
+  'downloads/Silicon-Lab-Worksheet.pdf',
+  'downloads/Silicon-Lab-Answers.pdf',
   ...readdirSync(root + 'assets')
     .filter((s) => /^[A-Za-z0-9_-]+-[A-Z0-9]{8}\.(js|css|woff2|wasm)$/.test(s))
     .map((s) => 'assets/' + s),

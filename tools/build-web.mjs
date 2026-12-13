@@ -62,6 +62,10 @@ await writeFile(out + '/index.html', html);
 await writeFile(out + '/.nojekyll', '');
 await copyFile('THIRD-PARTY.txt', out + '/THIRD-PARTY.txt');
 await copyFile('public/index.html', out + '/downloads/Silicon-Lab.html');
+for (const item of ['Worksheet', 'Answers']) {
+  const file = 'Silicon-Lab-' + item + '.pdf';
+  await copyFile('materials/' + file, out + '/downloads/' + file);
+}
 // The download includes the complete corresponding source for the bundled WebAssembly modules.
 const archive = out + '/downloads/Silicon-Lab-source.zip';
 await unlink(archive).catch((e) => {
@@ -81,6 +85,7 @@ execFileSync(
     'package-lock.json',
     'src',
     'tools',
+    'materials',
     'tests',
     'vendor',
     'public/index.html',

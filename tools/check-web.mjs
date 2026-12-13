@@ -26,6 +26,12 @@ console.log(
   'reduction',
   Math.round(100 * (1 - before / offline.length)) + '%',
 );
+for (const name of ['Worksheet', 'Answers']) {
+  const file = 'Silicon-Lab-' + name + '.pdf';
+  const data = await readFile('materials/' + file);
+  assert.equal(data.toString('ascii', 0, 5), '%PDF-');
+  assert.ok(data.equals(await readFile('dist/downloads/' + file)));
+}
 const base = process.argv[2];
 if (base) {
   const server = new URL(base);
@@ -36,6 +42,8 @@ if (base) {
     'THIRD-PARTY.txt',
     'downloads/Silicon-Lab.html',
     'downloads/Silicon-Lab-source.zip',
+    'downloads/Silicon-Lab-Worksheet.pdf',
+    'downloads/Silicon-Lab-Answers.pdf',
   ];
   const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
   const get = async (p) => {
@@ -45,6 +53,7 @@ if (base) {
     ]);
     assert.equal(response.status, 200, p);
     if (p.endsWith('.wasm')) assert.match(response.headers.get('content-type'), /application\/wasm/);
+    if (p.endsWith('.pdf')) assert.ok(response.headers.get('content-type').startsWith('application/pdf'));
     if (p.endsWith('.js')) assert.match(response.headers.get('content-type'), /javascript/);
     const body = Buffer.from(await response.arrayBuffer());
     assert.equal(sha(file), sha(body), p);
